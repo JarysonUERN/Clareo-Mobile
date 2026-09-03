@@ -1,0 +1,10 @@
+{
+  "expo": {
+    "name": "Clareo Mobile",
+    "slug": "clareo-mobile",
+    "version": "1.0.0",
+    "sdkVersion": "48.0.0",
+    "platforms": ["ios", "android", "web"],
+    "entryPoint": "node_modules/expo/AppEntry.js"
+  }
+}

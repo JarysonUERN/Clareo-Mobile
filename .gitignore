@@ -1,0 +1,27 @@
+# Node
+node_modules/
+
+# Expo
+.expo/
+.expo-shared/
+
+# Android/iOS
+android/
+ios/
+
+# IDEs
+.vscode/
+.idea/
+
+# macOS
+.DS_Store
+
+# Logs
+npm-debug.log*
+
+# Build artifacts
+dist/
+build/
+
+# Optional npm lock (you may choose to commit package-lock.json)
+# package-lock.json
