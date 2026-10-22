@@ -1,26 +1,20 @@
 import React from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { AuthProvider } from './contexts/AuthContext';
+import { LayoutProvider } from './contexts/LayoutContext';
+import { CampaignProvider } from './contexts/CampaignContext';
+import { RootNavigator } from './navigation/RootNavigator';
 
 export default function App() {
   return (
-    <View style={styles.container}>
-      <Text style={styles.title}>Olá, Clareo!</Text>
-      <Text>App Expo + TypeScript criado com npm.</Text>
-    </View>
+    <SafeAreaProvider>
+      <AuthProvider>
+        <LayoutProvider>
+          <CampaignProvider>
+            <RootNavigator />
+          </CampaignProvider>
+        </LayoutProvider>
+      </AuthProvider>
+    </SafeAreaProvider>
   );
 }
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-    padding: 16,
-    backgroundColor: '#fff'
-  },
-  title: {
-    fontSize: 20,
-    fontWeight: '600',
-    marginBottom: 8
-  }
-});
