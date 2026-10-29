@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   View,
   Text,
@@ -33,11 +33,19 @@ export function CampaignDetailsScreen({ route, navigation }: Props) {
     walletBalance,
     validateDonation,
     donateToCampaign,
+    loadCampaignDetails,
   } = useCampaigns();
 
   const [amountInput, setAmountInput] = useState<string>('50');
 
   const campaign = getCampaignById(campaignId);
+  const institutionSlug = campaign?.institutionSlug;
+
+  useEffect(() => {
+    if (institutionSlug) {
+      void loadCampaignDetails(institutionSlug, campaignId);
+    }
+  }, [campaignId, institutionSlug, loadCampaignDetails]);
 
   if (!campaign) {
     return (
@@ -54,8 +62,14 @@ export function CampaignDetailsScreen({ route, navigation }: Props) {
   }
 
   const isSaved = savedIds.includes(campaign.id);
-  const progressRatio = Math.min(campaign.raisedAmount / campaign.goalAmount, 1);
-  const percentage = Math.round((campaign.raisedAmount / campaign.goalAmount) * 100);
+  const progressRatio =
+    campaign.goalAmount > 0
+      ? Math.min(campaign.raisedAmount / campaign.goalAmount, 1)
+      : 0;
+  const percentage =
+    campaign.goalAmount > 0
+      ? Math.round((campaign.raisedAmount / campaign.goalAmount) * 100)
+      : 0;
   const remainingToGoal = Math.max(0, campaign.goalAmount - campaign.raisedAmount);
 
   const parsedAmount = Number(amountInput.replace(',', '.'));
@@ -90,14 +104,14 @@ export function CampaignDetailsScreen({ route, navigation }: Props) {
     }
 
     Alert.alert(
-      'Doação Confirmada! 💜',
-      `Sua contribuição de ${formatCurrency(parsedAmount)} para "${campaign.title}" foi registrada com sucesso.`
+      'Doação Simulada',
+      `Sua contribuição de ${formatCurrency(parsedAmount)} para "${campaign.title}" foi registrada apenas neste dispositivo. Nenhum valor foi enviado ao backend.`
     );
   };
 
   const goToInstitution = () => {
     navigation.navigate('InstitutionProfile', {
-      institutionName: campaign.organizer,
+      institutionSlug: campaign.institutionSlug || campaign.organizer,
       fromCampaignId: campaign.id,
     });
   };
@@ -404,7 +418,9 @@ export function CampaignDetailsScreen({ route, navigation }: Props) {
                 </View>
                 <View style={styles.transparencyInfo}>
                   <Text style={styles.transparencyTitle}>
-                    Prestação de Contas Verificada
+                    {totalAccountedFor > 0
+                      ? 'Prestação de Contas Verificada'
+                      : 'Transparência da Instituição'}
                   </Text>
                   <Text style={styles.transparencyDesc}>
                     {totalAccountedFor > 0
@@ -489,6 +505,15 @@ export function CampaignDetailsScreen({ route, navigation }: Props) {
                   </View>
                 );
               })}
+
+              {campaign.updates.length === 0 && (
+                <Card variant="outlined" padding="md" style={styles.updateCard}>
+                  <Text style={styles.updateDescription}>
+                    Esta campanha ainda não possui atualizações ou prestações de
+                    contas públicas.
+                  </Text>
+                </Card>
+              )}
             </View>
           </View>
         </View>

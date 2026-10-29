@@ -12,7 +12,7 @@ export type MainTabParamList = {
   Profile: undefined;
   DonationHistory: undefined;
   CampaignDetails: { campaignId: string };
-  InstitutionProfile: { institutionName: string; fromCampaignId?: string };
+  InstitutionProfile: { institutionSlug: string; fromCampaignId?: string };
 };
 
 export type MainStackParamList = MainTabParamList;

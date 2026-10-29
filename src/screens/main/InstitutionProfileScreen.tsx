@@ -21,10 +21,10 @@ import { formatCurrency } from '../../data/campaigns';
 type Props = BottomTabScreenProps<MainTabParamList, 'InstitutionProfile'>;
 
 export function InstitutionProfileScreen({ route, navigation }: Props) {
-  const { institutionName, fromCampaignId } = route.params;
+  const { institutionSlug, fromCampaignId } = route.params;
   const { user } = useAuth();
   const {
-    getInstitutionByName,
+    getInstitutionBySlug,
     getCampaignsByInstitution,
     getCampaignById,
     addInstitutionComment,
@@ -34,8 +34,8 @@ export function InstitutionProfileScreen({ route, navigation }: Props) {
   const [newCommentText, setNewCommentText] = useState('');
   const [selectedRating, setSelectedRating] = useState<number>(5);
 
-  const institution = getInstitutionByName(institutionName);
-  const institutionCampaigns = getCampaignsByInstitution(institutionName);
+  const institution = getInstitutionBySlug(institutionSlug);
+  const institutionCampaigns = getCampaignsByInstitution(institutionSlug);
   const originCampaign = fromCampaignId ? getCampaignById(fromCampaignId) : undefined;
 
   if (!institution) {
@@ -68,7 +68,7 @@ export function InstitutionProfileScreen({ route, navigation }: Props) {
     }
 
     addInstitutionComment(
-      institution.name,
+      institution.slug || institutionSlug,
       user?.name || 'Usuário Clareo',
       user?.username || '@usuario',
       newCommentText.trim(),
@@ -180,10 +180,12 @@ export function InstitutionProfileScreen({ route, navigation }: Props) {
                 }
                 variant={institution.verified ? 'primary' : 'warning'}
               />
-              <Badge
-                label={`Desde ${institution.foundedYear}`}
-                variant="secondary"
-              />
+              {institution.foundedYear > 0 && (
+                <Badge
+                  label={`Desde ${institution.foundedYear}`}
+                  variant="secondary"
+                />
+              )}
             </View>
 
             <Text style={styles.missionText}>{institution.mission}</Text>
@@ -210,17 +212,19 @@ export function InstitutionProfileScreen({ route, navigation }: Props) {
                 <Text style={styles.infoValue}>{institution.location}</Text>
               </View>
 
-              <View style={styles.infoRowItem}>
-                <Ionicons
-                  name="globe-outline"
-                  size={16}
-                  color={colors.primary}
-                />
-                <Text style={styles.infoLabel}>Site:</Text>
-                <Text style={[styles.infoValue, styles.linkText]}>
-                  {institution.website}
-                </Text>
-              </View>
+              {institution.website ? (
+                <View style={styles.infoRowItem}>
+                  <Ionicons
+                    name="globe-outline"
+                    size={16}
+                    color={colors.primary}
+                  />
+                  <Text style={styles.infoLabel}>Site:</Text>
+                  <Text style={[styles.infoValue, styles.linkText]}>
+                    {institution.website}
+                  </Text>
+                </View>
+              ) : null}
 
               <View style={styles.infoRowItem}>
                 <Ionicons
@@ -235,6 +239,7 @@ export function InstitutionProfileScreen({ route, navigation }: Props) {
           </Card>
 
           {/* 2. Métricas de Credibilidade e Transparência */}
+          {institution.credibilityScore > 0 && (
           <View style={styles.sectionBlock}>
             <View style={styles.sectionHeaderRow}>
               <View>
@@ -353,6 +358,7 @@ export function InstitutionProfileScreen({ route, navigation }: Props) {
               </View>
             </Card>
           </View>
+          )}
 
           {/* 3. Todas as Campanhas da Instituição */}
           <View style={styles.sectionBlock}>
@@ -365,15 +371,21 @@ export function InstitutionProfileScreen({ route, navigation }: Props) {
               </View>
               <Badge
                 label={`${institutionCampaigns.length} ${
-                  institutionCampaigns.length === 1 ? 'ativa' : 'ativas'
+                  institutionCampaigns.length === 1 ? 'campanha' : 'campanhas'
                 }`}
                 variant="primary"
               />
             </View>
 
             {institutionCampaigns.map((camp) => {
-              const ratio = Math.min(camp.raisedAmount / camp.goalAmount, 1);
-              const pct = Math.round((camp.raisedAmount / camp.goalAmount) * 100);
+              const ratio =
+                camp.goalAmount > 0
+                  ? Math.min(camp.raisedAmount / camp.goalAmount, 1)
+                  : 0;
+              const pct =
+                camp.goalAmount > 0
+                  ? Math.round((camp.raisedAmount / camp.goalAmount) * 100)
+                  : 0;
 
               return (
                 <Card
@@ -428,6 +440,7 @@ export function InstitutionProfileScreen({ route, navigation }: Props) {
           </View>
 
           {/* 4. Seção de Comentários e Depoimentos (Publicar & Visualizar) */}
+          {institution.comments.length > 0 && (
           <View style={styles.sectionBlock}>
             <View style={styles.sectionHeaderRow}>
               <View>
@@ -527,7 +540,10 @@ export function InstitutionProfileScreen({ route, navigation }: Props) {
                     style={styles.likeCommentBtn}
                     activeOpacity={0.7}
                     onPress={() =>
-                      toggleLikeInstitutionComment(institution.name, comment.id)
+                      toggleLikeInstitutionComment(
+                        institution.slug || institutionSlug,
+                        comment.id
+                      )
                     }
                   >
                     <Ionicons
@@ -553,6 +569,7 @@ export function InstitutionProfileScreen({ route, navigation }: Props) {
               </Card>
             ))}
           </View>
+          )}
         </View>
       </ScrollView>
     </SafeAreaView>

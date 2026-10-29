@@ -1,14 +1,26 @@
-import React, { createContext, useContext, useState, useMemo, ReactNode } from 'react';
+import React, {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useState,
+  useMemo,
+  ReactNode,
+} from 'react';
 import {
   DonationCampaign,
   DonationTransaction,
-  INITIAL_CAMPAIGNS,
-  INITIAL_INSTITUTIONS,
   INITIAL_TRANSACTIONS,
   InstitutionComment,
   InstitutionProfile,
   formatCurrency,
 } from '../data/campaigns';
+import {
+  fetchCampaignCatalog,
+  fetchCampaignPage,
+  fetchInstitutionFeed,
+} from '../services/publicApi';
+import { mapCampaignPage, mapCatalogItem } from '../services/publicMappers';
 
 export const MIN_DONATION_AMOUNT = 5;
 export const MIN_DEPOSIT_AMOUNT = 10;
@@ -54,27 +66,107 @@ export interface CampaignContextData {
     paymentMethod?: 'PIX' | 'Cartão de Crédito' | 'Boleto'
   ) => TransactionValidationResult;
   getCampaignById: (id: string) => DonationCampaign | undefined;
-  getInstitutionByName: (name: string) => InstitutionProfile | undefined;
-  getCampaignsByInstitution: (organizerName: string) => DonationCampaign[];
+  getInstitutionBySlug: (slug: string) => InstitutionProfile | undefined;
+  getCampaignsByInstitution: (institutionSlug: string) => DonationCampaign[];
   addInstitutionComment: (
-    institutionName: string,
+    institutionSlug: string,
     authorName: string,
     authorHandle: string,
     content: string,
     rating: number
   ) => void;
-  toggleLikeInstitutionComment: (institutionName: string, commentId: string) => void;
+  toggleLikeInstitutionComment: (
+    institutionSlug: string,
+    commentId: string
+  ) => void;
+  isLoading: boolean;
+  error: string | null;
+  refresh: () => Promise<void>;
+  loadCampaignDetails: (institutionSlug: string, campaignId: string) => Promise<void>;
 }
 
 const CampaignContext = createContext<CampaignContextData>({} as CampaignContextData);
 
 export function CampaignProvider({ children }: { children: ReactNode }) {
-  const [campaigns, setCampaigns] = useState<DonationCampaign[]>(INITIAL_CAMPAIGNS);
-  const [institutions, setInstitutions] =
-    useState<Record<string, InstitutionProfile>>(INITIAL_INSTITUTIONS);
+  const [campaigns, setCampaigns] = useState<DonationCampaign[]>([]);
+  const [institutions, setInstitutions] = useState<
+    Record<string, InstitutionProfile>
+  >({});
   const [transactions, setTransactions] =
     useState<DonationTransaction[]>(INITIAL_TRANSACTIONS);
-  const [savedIds, setSavedIds] = useState<string[]>(['1']);
+  const [savedIds, setSavedIds] = useState<string[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  const loadCatalog = useCallback(async () => {
+    setIsLoading(true);
+    setError(null);
+
+    try {
+      const items = await fetchCampaignCatalog();
+      const nextCampaigns: DonationCampaign[] = [];
+      const nextInstitutions: Record<string, InstitutionProfile> = {};
+
+      items.forEach((item) => {
+        const mapped = mapCatalogItem(item);
+        nextCampaigns.push(mapped.campaign);
+        nextInstitutions[mapped.institution.slug || item.institution.slug] =
+          mapped.institution;
+      });
+
+      setCampaigns(nextCampaigns);
+      setInstitutions(nextInstitutions);
+    } catch (requestError) {
+      setError(
+        requestError instanceof Error
+          ? requestError.message
+          : 'Não foi possível carregar as campanhas públicas.'
+      );
+    } finally {
+      setIsLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    void loadCatalog();
+  }, [loadCatalog]);
+
+  const loadCampaignDetails = useCallback(
+    async (institutionSlug: string, campaignId: string) => {
+      try {
+        const [page, feed] = await Promise.all([
+          fetchCampaignPage(institutionSlug, campaignId),
+          fetchInstitutionFeed(institutionSlug, campaignId),
+        ]);
+        const mapped = mapCampaignPage(page, feed.posts);
+
+        setInstitutions((prev) => ({
+          ...prev,
+          [institutionSlug]: mapped.institution,
+        }));
+        setCampaigns((prev) =>
+          prev.map((item) =>
+            item.id === campaignId
+              ? {
+                  ...mapped.campaign,
+                  raisedAmount: Math.max(
+                    item.raisedAmount,
+                    mapped.campaign.raisedAmount
+                  ),
+                  donorsCount: Math.max(
+                    item.donorsCount,
+                    mapped.campaign.donorsCount
+                  ),
+                }
+              : item
+          )
+        );
+      } catch {
+        return;
+      }
+    },
+    []
+  );
 
   const totalDonated = useMemo(
     () =>
@@ -210,6 +302,7 @@ export function CampaignProvider({ children }: { children: ReactNode }) {
       campaignId: targetCampaign.id,
       campaignTitle: targetCampaign.title,
       institutionName: targetCampaign.organizer,
+      institutionSlug: targetCampaign.institutionSlug,
       amount: normalizedAmount,
       date,
       time,
@@ -299,13 +392,17 @@ export function CampaignProvider({ children }: { children: ReactNode }) {
   const getCampaignById = (id: string) =>
     campaigns.find((item) => item.id === id);
 
-  const getInstitutionByName = (name: string) => institutions[name];
+  const getInstitutionBySlug = (slug: string) => institutions[slug];
 
-  const getCampaignsByInstitution = (organizerName: string) =>
-    campaigns.filter((item) => item.organizer === organizerName);
+  const getCampaignsByInstitution = (institutionSlug: string) =>
+    campaigns.filter(
+      (item) =>
+        item.institutionSlug === institutionSlug ||
+        (!item.institutionSlug && item.organizer === institutionSlug)
+    );
 
   const addInstitutionComment = (
-    institutionName: string,
+    institutionSlug: string,
     authorName: string,
     authorHandle: string,
     content: string,
@@ -324,11 +421,11 @@ export function CampaignProvider({ children }: { children: ReactNode }) {
     };
 
     setInstitutions((prev) => {
-      const target = prev[institutionName];
+      const target = prev[institutionSlug];
       if (!target) return prev;
       return {
         ...prev,
-        [institutionName]: {
+        [institutionSlug]: {
           ...target,
           comments: [newComment, ...target.comments],
         },
@@ -337,15 +434,15 @@ export function CampaignProvider({ children }: { children: ReactNode }) {
   };
 
   const toggleLikeInstitutionComment = (
-    institutionName: string,
+    institutionSlug: string,
     commentId: string
   ) => {
     setInstitutions((prev) => {
-      const target = prev[institutionName];
+      const target = prev[institutionSlug];
       if (!target) return prev;
       return {
         ...prev,
-        [institutionName]: {
+        [institutionSlug]: {
           ...target,
           comments: target.comments.map((comment) =>
             comment.id === commentId
@@ -377,10 +474,14 @@ export function CampaignProvider({ children }: { children: ReactNode }) {
         validateDeposit,
         depositToWallet,
         getCampaignById,
-        getInstitutionByName,
+        getInstitutionBySlug,
         getCampaignsByInstitution,
         addInstitutionComment,
         toggleLikeInstitutionComment,
+        isLoading,
+        error,
+        refresh: loadCatalog,
+        loadCampaignDetails,
       }}
     >
       {children}

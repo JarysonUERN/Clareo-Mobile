@@ -5,14 +5,20 @@ export type CampaignCategory =
   | 'Saúde'
   | 'Educação'
   | 'Moradia'
-  | 'Animais';
+  | 'Animais'
+  | 'Outros';
 
 export interface CampaignUpdate {
   id: string;
   date: string;
   title: string;
   description: string;
-  type: 'Compra de Insumos' | 'Entrega Realizada' | 'Prestação de Contas' | 'Marco Atingido';
+  type:
+    | 'Compra de Insumos'
+    | 'Entrega Realizada'
+    | 'Prestação de Contas'
+    | 'Marco Atingido'
+    | 'Atualização';
   amountSpent?: number;
   receiptCode?: string;
   imageUri?: string;
@@ -32,6 +38,7 @@ export interface InstitutionComment {
 
 export interface InstitutionProfile {
   name: string;
+  slug?: string;
   cnpj: string;
   foundedYear: number;
   location: string;
@@ -49,6 +56,7 @@ export interface InstitutionProfile {
 
 export interface DonationCampaign {
   id: string;
+  institutionSlug?: string;
   title: string;
   description: string;
   organizer: string;
@@ -70,6 +78,7 @@ export interface DonationTransaction {
   campaignId?: string;
   campaignTitle: string;
   institutionName: string;
+  institutionSlug?: string;
   amount: number;
   date: string;
   time: string;

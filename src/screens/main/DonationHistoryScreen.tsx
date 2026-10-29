@@ -332,12 +332,15 @@ export function DonationHistoryScreen({ navigation }: Props) {
                   <TouchableOpacity
                     style={styles.detailRow}
                     activeOpacity={0.75}
-                    onPress={() =>
-                      navigation.navigate('InstitutionProfile', {
-                        institutionName: tx.institutionName,
-                        fromCampaignId: tx.campaignId,
-                      })
-                    }
+                    disabled={!tx.institutionSlug}
+                    onPress={() => {
+                      if (tx.institutionSlug) {
+                        navigation.navigate('InstitutionProfile', {
+                          institutionSlug: tx.institutionSlug,
+                          fromCampaignId: tx.campaignId,
+                        });
+                      }
+                    }}
                   >
                     <View style={styles.detailLabelCol}>
                       <Ionicons
@@ -351,11 +354,13 @@ export function DonationHistoryScreen({ navigation }: Props) {
                       <Text style={styles.detailValueLink} numberOfLines={1}>
                         {tx.institutionName}
                       </Text>
-                      <Ionicons
-                        name="chevron-forward"
-                        size={14}
-                        color={colors.primary}
-                      />
+                      {tx.institutionSlug && (
+                        <Ionicons
+                          name="chevron-forward"
+                          size={14}
+                          color={colors.primary}
+                        />
+                      )}
                     </View>
                   </TouchableOpacity>
 

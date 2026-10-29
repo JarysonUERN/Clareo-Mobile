@@ -30,7 +30,7 @@ export type PrimaryTabKey =
 
 export interface SidebarProps {
   onSelectTab: (tab: PrimaryTabKey) => void;
-  onSelectInstitution?: (institutionName: string) => void;
+  onSelectInstitution?: (institutionSlug: string) => void;
 }
 
 interface MenuItem {
@@ -61,7 +61,7 @@ const MAIN_MENU_ITEMS: MenuItem[] = [
 ];
 
 export function Sidebar({ onSelectTab, onSelectInstitution }: SidebarProps) {
-  const { user, signOut } = useAuth();
+  const { user } = useAuth();
   const { isSidebarOpen, closeSidebar, activeTab } = useLayout();
   const { institutions, transactions } = useCampaigns();
   const [visible, setVisible] = useState(false);
@@ -115,14 +115,9 @@ export function Sidebar({ onSelectTab, onSelectInstitution }: SidebarProps) {
     closeSidebar();
   };
 
-  const handleInstitutionPress = (name: string) => {
-    onSelectInstitution?.(name);
+  const handleInstitutionPress = (institutionSlug: string) => {
+    onSelectInstitution?.(institutionSlug);
     closeSidebar();
-  };
-
-  const handleSignOut = () => {
-    closeSidebar();
-    signOut();
   };
 
   const institutionList = Object.values(institutions);
@@ -234,10 +229,12 @@ export function Sidebar({ onSelectTab, onSelectInstitution }: SidebarProps) {
             <Text style={styles.sectionLabel}>INSTITUIÇÕES EM DESTAQUE</Text>
             {institutionList.slice(0, 4).map((inst) => (
               <TouchableOpacity
-                key={inst.name}
+                key={inst.slug || inst.name}
                 style={styles.institutionItem}
                 activeOpacity={0.75}
-                onPress={() => handleInstitutionPress(inst.name)}
+                onPress={() =>
+                  handleInstitutionPress(inst.slug || inst.name)
+                }
               >
                 <Avatar
                   name={inst.name}
@@ -271,21 +268,7 @@ export function Sidebar({ onSelectTab, onSelectInstitution }: SidebarProps) {
             ))}
           </ScrollView>
 
-          {/* Footer / Logout */}
           <View style={styles.drawerFooter}>
-            <TouchableOpacity
-              style={styles.logoutButton}
-              activeOpacity={0.75}
-              onPress={handleSignOut}
-            >
-              <Ionicons
-                name="log-out-outline"
-                size={20}
-                color={colors.error}
-                style={styles.menuIcon}
-              />
-              <Text style={styles.logoutText}>Sair da Conta</Text>
-            </TouchableOpacity>
             <Text style={styles.versionText}>Clareo Mobile v0.1.0</Text>
           </View>
         </SafeAreaView>

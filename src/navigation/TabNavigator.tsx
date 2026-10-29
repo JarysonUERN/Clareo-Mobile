@@ -27,10 +27,10 @@ export function TabNavigator() {
     }
   };
 
-  const handleNavigateInstitution = (institutionName: string) => {
+  const handleNavigateInstitution = (institutionSlug: string) => {
     setActiveTab('InstitutionProfile');
     if (navigationRef.isReady()) {
-      navigationRef.navigate('InstitutionProfile', { institutionName });
+      navigationRef.navigate('InstitutionProfile', { institutionSlug });
     }
   };
 

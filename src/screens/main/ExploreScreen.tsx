@@ -8,6 +8,7 @@ import {
   Image,
   Alert,
   Modal,
+  ActivityIndicator,
 } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
@@ -40,6 +41,7 @@ const CATEGORIES: { label: CampaignCategory; icon: keyof typeof Ionicons.glyphMa
   { label: 'Educação', icon: 'school-outline' },
   { label: 'Moradia', icon: 'home-outline' },
   { label: 'Animais', icon: 'paw-outline' },
+  { label: 'Outros', icon: 'apps-outline' },
 ];
 
 const SORT_OPTIONS: { key: SortOption; label: string }[] = [
@@ -53,7 +55,14 @@ const ALL_CITIES_OPTION = 'Todas as cidades';
 export function ExploreScreen() {
   const navigation =
     useNavigation<NativeStackNavigationProp<MainStackParamList>>();
-  const { campaigns, savedIds, toggleSaveCampaign } = useCampaigns();
+  const {
+    campaigns,
+    savedIds,
+    toggleSaveCampaign,
+    isLoading,
+    error,
+    refresh,
+  } = useCampaigns();
 
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState<CampaignCategory>('Todas');
@@ -141,6 +150,34 @@ export function ExploreScreen() {
         title="Campanhas de Doação"
         subtitle="Encontre causas verificadas e transforme vidas com sua contribuição"
       />
+
+      {isLoading && (
+        <Card variant="outlined" padding="md" style={styles.stateCard}>
+          <ActivityIndicator color={colors.primary} />
+          <Text style={styles.stateText}>Carregando campanhas públicas...</Text>
+        </Card>
+      )}
+
+      {!isLoading && error && (
+        <Card variant="outlined" padding="md" style={styles.stateCard}>
+          <Ionicons
+            name="cloud-offline-outline"
+            size={28}
+            color={colors.textMuted}
+          />
+          <Text style={styles.stateText}>{error}</Text>
+          <Button
+            title="Tentar Novamente"
+            variant="outline"
+            size="sm"
+            fullWidth={false}
+            onPress={() => {
+              void refresh();
+            }}
+            style={styles.retryButton}
+          />
+        </Card>
+      )}
 
       {/* Search Bar */}
       <Input
@@ -293,7 +330,7 @@ export function ExploreScreen() {
       </View>
 
       {/* Vertical List of Donation Cards */}
-      {filteredCampaigns.length === 0 ? (
+      {!isLoading && !error && filteredCampaigns.length === 0 ? (
         <Card variant="outlined" padding="xl" style={styles.emptyCard}>
           <Ionicons
             name="location-outline"
@@ -375,7 +412,8 @@ export function ExploreScreen() {
                       activeOpacity={0.75}
                       onPress={() =>
                         navigation.navigate('InstitutionProfile', {
-                          institutionName: campaign.organizer,
+                          institutionSlug:
+                            campaign.institutionSlug || campaign.organizer,
                           fromCampaignId: campaign.id,
                         })
                       }
@@ -600,6 +638,19 @@ export function ExploreScreen() {
 }
 
 const styles = StyleSheet.create({
+  stateCard: {
+    alignItems: 'center',
+    marginBottom: spacing.sm,
+  },
+  stateText: {
+    ...typography.bodySmall,
+    color: colors.textSecondary,
+    textAlign: 'center',
+    marginTop: spacing.xs,
+  },
+  retryButton: {
+    marginTop: spacing.sm,
+  },
   searchContainer: {
     marginBottom: spacing.sm,
   },

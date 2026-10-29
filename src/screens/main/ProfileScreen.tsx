@@ -12,7 +12,7 @@ import { colors, spacing, typography } from '../../theme';
 import { useAuth } from '../../hooks/useAuth';
 
 export function ProfileScreen() {
-  const { user, signOut } = useAuth();
+  const { user } = useAuth();
 
   return (
     <ScreenContainer edges={['left', 'right']}>
@@ -72,13 +72,6 @@ export function ProfileScreen() {
           <Button title="Botão Outline" variant="outline" size="sm" style={styles.mtXs} />
         </View>
       </Card>
-
-      <Button
-        title="Sair da Conta"
-        variant="danger"
-        leftIcon="log-out-outline"
-        onPress={signOut}
-      />
     </ScreenContainer>
   );
 }

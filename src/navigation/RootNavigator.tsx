@@ -4,9 +4,7 @@ import {
   DefaultTheme,
   createNavigationContainerRef,
 } from '@react-navigation/native';
-import { AuthNavigator } from './AuthNavigator';
 import { TabNavigator } from './TabNavigator';
-import { useAuth } from '../hooks/useAuth';
 import { MainTabParamList } from '../types/navigation';
 import { colors } from '../theme';
 
@@ -25,11 +23,9 @@ const navigationTheme = {
 };
 
 export function RootNavigator() {
-  const { isAuthenticated } = useAuth();
-
   return (
     <NavigationContainer ref={navigationRef} theme={navigationTheme}>
-      {isAuthenticated ? <TabNavigator /> : <AuthNavigator />}
+      <TabNavigator />
     </NavigationContainer>
   );
 }
