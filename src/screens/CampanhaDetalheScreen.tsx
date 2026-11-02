@@ -14,11 +14,14 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { LinearGradient } from 'expo-linear-gradient';
 import {
   ArrowLeft,
+  Banknote,
   Check,
+  FileText,
   Heart,
   HeartHandshake,
   Image as ImageIcon,
   MapPin,
+  ShieldCheck,
 } from 'lucide-react-native';
 import CategoryChip from '../components/CategoryChip';
 import Badge from '../components/Badge';
@@ -29,7 +32,8 @@ import { BottomNavBarStandalone } from '../components/BottomNavBar';
 import { colors, radius, cardShadow, typography } from '../theme';
 import type { Campanha } from '../types/models';
 import { getCampanhaById, getCriador, getDiasRestantes } from '../services/campanhas';
-import { calcPercentual, formatBRLCompact } from '../services/formatters';
+import { sincronizarDetalheDaCampanha } from '../services/campanhasApi';
+import { calcPercentual, formatBRLCompact, formatCurrencyBRL } from '../services/formatters';
 import { showComingSoon } from '../services/feedback';
 import type { RootStackParamList } from '../navigation/types';
 
@@ -46,9 +50,17 @@ export default function CampanhaDetalheScreen({ route, navigation }: Props) {
   useFocusEffect(
     useCallback(() => {
       let active = true;
-      getCampanhaById(campanhaId).then((c) => {
-        if (active) setCampanha(c);
-      });
+      (async () => {
+        const c = await getCampanhaById(campanhaId);
+        if (!active) return;
+        setCampanha(c);
+        if (!c) return;
+        // campanhas da API buscam também resumo financeiro e transparência
+        const sincronizou = await sincronizarDetalheDaCampanha(c);
+        if (!active || !sincronizou) return;
+        const atualizada = await getCampanhaById(campanhaId);
+        if (active) setCampanha(atualizada);
+      })();
       return () => {
         active = false;
       };
@@ -94,6 +106,9 @@ export default function CampanhaDetalheScreen({ route, navigation }: Props) {
 
   const descricao = campanha.descricao?.trim() || campanha.descricaoCurta?.trim() || '';
   const descricaoLonga = descricao.length > DESCRICAO_TRUNCATE_LENGTH;
+
+  const atualizacoes = campanha.atualizacoes ?? [];
+  const totalComprovado = atualizacoes.reduce((acc, a) => acc + (a.valorGasto || 0), 0);
 
   return (
     <View style={styles.container}>
@@ -203,6 +218,86 @@ export default function CampanhaDetalheScreen({ route, navigation }: Props) {
               ) : null}
             </View>
           ) : null}
+
+          <View style={styles.transparenciaHeader}>
+            <Text style={styles.sectionTitle}>Transparência & Atualizações</Text>
+            {atualizacoes.length > 0 ? (
+              <Badge label={`${atualizacoes.length} registros`} variant="instituicao" />
+            ) : null}
+          </View>
+
+          <View style={styles.transparenciaBanner}>
+            <ShieldCheck size={22} color={colors.badgeStatusText} style={styles.bannerIcon} />
+            <View style={styles.transparenciaTextos}>
+              <Text style={styles.transparenciaTitulo}>
+                {totalComprovado > 0
+                  ? 'Prestação de Contas Verificada'
+                  : 'Transparência da Instituição'}
+              </Text>
+              <Text style={styles.transparenciaTexto}>
+                {totalComprovado > 0
+                  ? `Já foram comprovados ${formatCurrencyBRL(totalComprovado)} em notas fiscais, compras de insumos e entregas diretas.`
+                  : 'As atualizações e prestações de conta desta campanha aparecem aqui.'}
+              </Text>
+            </View>
+          </View>
+
+          {atualizacoes.length === 0 ? (
+            <View style={styles.atualizacaoVazio}>
+              <Text style={styles.atualizacaoVazioTexto}>
+                Esta campanha ainda não possui atualizações públicas.
+              </Text>
+            </View>
+          ) : (
+            <View style={styles.timeline}>
+              {atualizacoes.map((atualizacao, index) => (
+                <View key={atualizacao.id} style={styles.timelineItem}>
+                  <View style={styles.timelineSide}>
+                    <View style={styles.timelineDot}>
+                      <Check size={10} color={colors.white} strokeWidth={3.5} />
+                    </View>
+                    {index < atualizacoes.length - 1 ? <View style={styles.timelineLine} /> : null}
+                  </View>
+                  <View style={styles.atualizacaoCard}>
+                    <View style={styles.atualizacaoMeta}>
+                      <Badge
+                        label={atualizacao.tipo}
+                        variant={atualizacao.tipo === 'Prestação de Contas' ? 'status' : 'doador'}
+                      />
+                      <Text style={styles.atualizacaoData}>{atualizacao.data}</Text>
+                    </View>
+                    <Text style={styles.atualizacaoTitulo}>{atualizacao.titulo}</Text>
+                    <Text style={styles.atualizacaoDescricao}>{atualizacao.descricao}</Text>
+                    {atualizacao.imagemUri ? (
+                      <Image
+                        source={{ uri: atualizacao.imagemUri }}
+                        style={styles.atualizacaoImagem}
+                        resizeMode="cover"
+                      />
+                    ) : null}
+                    {atualizacao.valorGasto != null || atualizacao.recibo ? (
+                      <View style={styles.reciboBox}>
+                        {atualizacao.valorGasto != null ? (
+                          <View style={styles.reciboLinha}>
+                            <Banknote size={14} color={colors.badgeStatusText} />
+                            <Text style={styles.reciboValor}>
+                              Aplicado: {formatCurrencyBRL(atualizacao.valorGasto)}
+                            </Text>
+                          </View>
+                        ) : null}
+                        {atualizacao.recibo ? (
+                          <View style={styles.reciboLinha}>
+                            <FileText size={14} color={colors.navy} />
+                            <Text style={styles.reciboCodigo}>{atualizacao.recibo}</Text>
+                          </View>
+                        ) : null}
+                      </View>
+                    ) : null}
+                  </View>
+                </View>
+              ))}
+            </View>
+          )}
 
           <PrimaryButton
             title={encerrada ? 'Campanha encerrada' : 'Apoiar esta campanha'}
@@ -411,5 +506,130 @@ const styles = StyleSheet.create({
   verMais: {
     fontSize: 14,
     color: colors.link,
+  },
+  transparenciaHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 8,
+  },
+  transparenciaBanner: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    backgroundColor: colors.badgeStatusBg,
+    borderRadius: radius.cardSmall,
+    padding: 14,
+    gap: 10,
+  },
+  bannerIcon: {
+    marginTop: 1,
+  },
+  transparenciaTextos: {
+    flex: 1,
+    gap: 3,
+  },
+  transparenciaTitulo: {
+    fontSize: 13,
+    fontWeight: '700',
+    color: colors.badgeStatusText,
+  },
+  transparenciaTexto: {
+    fontSize: 12,
+    lineHeight: 18,
+    color: colors.navy,
+  },
+  atualizacaoVazio: {
+    backgroundColor: colors.card,
+    borderRadius: radius.cardSmall,
+    padding: 16,
+    ...cardShadow,
+  },
+  atualizacaoVazioTexto: {
+    fontSize: 13,
+    fontStyle: 'italic',
+    color: colors.placeholder,
+    textAlign: 'center',
+  },
+  timeline: {
+    gap: 0,
+  },
+  timelineItem: {
+    flexDirection: 'row',
+    gap: 12,
+  },
+  timelineSide: {
+    alignItems: 'center',
+    width: 20,
+  },
+  timelineDot: {
+    width: 20,
+    height: 20,
+    borderRadius: 10,
+    backgroundColor: colors.badgeStatusText,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginTop: 14,
+  },
+  timelineLine: {
+    flex: 1,
+    width: 2,
+    backgroundColor: colors.border,
+    marginTop: 4,
+  },
+  atualizacaoCard: {
+    flex: 1,
+    backgroundColor: colors.card,
+    borderRadius: radius.cardSmall,
+    padding: 14,
+    gap: 8,
+    marginBottom: 12,
+    ...cardShadow,
+  },
+  atualizacaoMeta: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 8,
+  },
+  atualizacaoData: {
+    fontSize: 11,
+    color: colors.textSecondary,
+  },
+  atualizacaoTitulo: {
+    fontSize: 14,
+    fontWeight: '700',
+    color: colors.navy,
+    lineHeight: 20,
+  },
+  atualizacaoDescricao: {
+    fontSize: 13,
+    lineHeight: 19,
+    color: colors.textSecondary,
+  },
+  atualizacaoImagem: {
+    width: '100%',
+    height: 140,
+    borderRadius: radius.input,
+  },
+  reciboBox: {
+    borderTopWidth: 1,
+    borderTopColor: colors.border,
+    paddingTop: 8,
+    gap: 4,
+  },
+  reciboLinha: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+  },
+  reciboValor: {
+    fontSize: 12,
+    fontWeight: '600',
+    color: colors.badgeStatusText,
+  },
+  reciboCodigo: {
+    fontSize: 12,
+    fontWeight: '600',
+    color: colors.navy,
   },
 });

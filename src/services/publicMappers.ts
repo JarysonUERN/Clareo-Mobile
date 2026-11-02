@@ -1,9 +1,12 @@
-import type { Campanha } from '../types/models';
+import type { AtualizacaoCampanha, Campanha } from '../types/models';
 import type {
+  ApiAccountabilityReport,
   ApiCampaign,
   ApiCampaignCatalogItem,
+  ApiCampaignPage,
   ApiFinancialSummary,
   ApiInstitution,
+  ApiPost,
 } from './publicApi';
 import { siglaFromNome } from './campanhas';
 
@@ -77,4 +80,78 @@ export function mapCampanhaDaApi(
 
 export function mapCatalogoDaApi(items: ApiCampaignCatalogItem[]): Campanha[] {
   return items.map((item) => mapCampanhaDaApi(item.campaign, item.institution, item.summary));
+}
+
+/* -------------------------------------------------------------------------- */
+/* Transparência: posts + prestações de conta → linha do tempo da campanha     */
+/* -------------------------------------------------------------------------- */
+
+const MESES = [
+  'Jan',
+  'Fev',
+  'Mar',
+  'Abr',
+  'Mai',
+  'Jun',
+  'Jul',
+  'Ago',
+  'Set',
+  'Out',
+  'Nov',
+  'Dez',
+];
+
+function formatarDataCurta(value: string | null): string {
+  if (!value) return '';
+  const [year, month, day] = value.slice(0, 10).split('-');
+  const monthLabel = MESES[Number(month) - 1];
+  if (!year || !monthLabel || !day) return value;
+  return `${day} ${monthLabel} ${year}`;
+}
+
+function timestampDe(value: string | null): number {
+  return value ? new Date(value).getTime() : 0;
+}
+
+function mapPost(post: ApiPost): AtualizacaoCampanha {
+  return {
+    id: `post-${post.id}`,
+    data: formatarDataCurta(post.published_at),
+    titulo: post.title,
+    descricao: post.content,
+    tipo: post.post_type === 'report' ? 'Prestação de Contas' : 'Atualização',
+  };
+}
+
+function mapRelatorio(report: ApiAccountabilityReport): AtualizacaoCampanha {
+  const publicadoEm = report.published_at || report.approved_at || report.submitted_at;
+  return {
+    id: `report-${report.id}`,
+    data: formatarDataCurta(publicadoEm),
+    titulo: report.title,
+    descricao:
+      report.summary ||
+      report.review_opinion ||
+      'Prestação de contas publicada pela instituição.',
+    tipo: 'Prestação de Contas',
+    valorGasto: toNumber(report.total_expense_brl),
+    recibo: `PC-${String(report.id).padStart(4, '0')}`,
+  };
+}
+
+/** Une posts e prestações de conta da campanha, mais recentes primeiro. */
+export function mapAtualizacoesDaApi(
+  page: ApiCampaignPage,
+  posts: ApiPost[] = [],
+): AtualizacaoCampanha[] {
+  const reports = page.accountability_reports || [];
+  return [
+    ...posts.map((post) => ({ ts: timestampDe(post.published_at), item: mapPost(post) })),
+    ...reports.map((report) => ({
+      ts: timestampDe(report.published_at || report.approved_at || report.submitted_at),
+      item: mapRelatorio(report),
+    })),
+  ]
+    .sort((a, b) => b.ts - a.ts)
+    .map((entry) => entry.item);
 }

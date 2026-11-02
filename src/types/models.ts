@@ -6,6 +6,29 @@ export type StatusDoacao = 'concluida' | 'pendente' | 'cancelada';
 
 export type StatusCampanha = 'em_andamento' | 'encerrada';
 
+export type TipoAtualizacao =
+  | 'Compra de Insumos'
+  | 'Entrega Realizada'
+  | 'Prestação de Contas'
+  | 'Marco Atingido'
+  | 'Atualização';
+
+/**
+ * Registro público de transparência da campanha (posts e prestações de conta).
+ * Contrato inspirado na API pública (posts + accountability_reports).
+ */
+export interface AtualizacaoCampanha {
+  id: string;
+  /** Data curta formatada (ex.: "20 Out 2026") */
+  data: string;
+  titulo: string;
+  descricao: string;
+  tipo: TipoAtualizacao;
+  valorGasto?: number;
+  recibo?: string;
+  imagemUri?: string | null;
+}
+
 export type TipoCampanha = 'campanha' | 'vaquinha';
 
 export type CategoriaCampanha = 'VAQUINHA' | 'TIME' | 'URGENTE' | 'COMUNIDADE';
@@ -129,4 +152,6 @@ export interface Campanha {
   criador?: CampanhaCriador;
   /** ISO 8601 — aceite do termo de responsabilidade legal (campanhas institucionais) */
   termoAceitoEm?: string;
+  /** Linha do tempo pública de transparência (posts + prestações de conta) */
+  atualizacoes?: AtualizacaoCampanha[];
 }

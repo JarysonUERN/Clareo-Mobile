@@ -36,6 +36,26 @@ export const CAMPANHAS_MOCK: Campanha[] = [
     destaque: true,
     status: 'em_andamento',
     instituicao: { nome: 'Instituto Ler', sigla: 'IL', apoiadores: 214, logoUri: null },
+    atualizacoes: [
+      {
+        id: 'mock-att-001-1',
+        data: '25 Out 2026',
+        titulo: 'Compra das estantes e do primeiro lote de livros',
+        descricao:
+          'Adquirimos 6 estantes e 180 títulos infantis com 15% de desconto da livraria parceira.',
+        tipo: 'Compra de Insumos',
+        valorGasto: 6800,
+        recibo: 'NF-e #004510',
+      },
+      {
+        id: 'mock-att-001-2',
+        data: '18 Out 2026',
+        titulo: 'Relatório inicial do projeto',
+        descricao:
+          'Mapeamento das 320 crianças atendidas e cronograma das salas de leitura publicado.',
+        tipo: 'Prestação de Contas',
+      },
+    ],
   },
   {
     id: 'mock-002',
@@ -180,6 +200,18 @@ export const CAMPANHAS_MOCK: Campanha[] = [
     qtdApoiadores: 76,
     status: 'em_andamento',
     instituicao: { nome: 'Cozinha Solidária', sigla: 'CS', apoiadores: 76, logoUri: null },
+    atualizacoes: [
+      {
+        id: 'mock-att-010-1',
+        data: '27 Out 2026',
+        titulo: 'Entrega do 1º lote: 45 cestas distribuídas',
+        descricao:
+          'Entrega direta para 45 famílias cadastradas, com assinaturas de recebimento auditadas.',
+        tipo: 'Entrega Realizada',
+        valorGasto: 3100,
+        recibo: 'NF-e #008812',
+      },
+    ],
   },
   {
     id: 'mock-011',
