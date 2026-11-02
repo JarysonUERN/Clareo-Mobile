@@ -1,13 +1,30 @@
-import React from 'react';
+import React, { useCallback, useState } from 'react';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useFocusEffect, useNavigation } from '@react-navigation/native';
+import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { Bell } from 'lucide-react-native';
 import Svg, { ClipPath, Defs, G, Path, Rect } from 'react-native-svg';
 import { colors } from '../theme';
-import { showComingSoon } from '../services/feedback';
+import { countNaoLidas } from '../services/notificacoes';
+import type { RootStackParamList } from '../navigation/types';
 
 export default function ScreenHeader() {
   const insets = useSafeAreaInsets();
+  const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
+  const [naoLidas, setNaoLidas] = useState(0);
+
+  useFocusEffect(
+    useCallback(() => {
+      let active = true;
+      countNaoLidas().then((n) => {
+        if (active) setNaoLidas(n);
+      });
+      return () => {
+        active = false;
+      };
+    }, []),
+  );
 
   return (
     <View style={[styles.container, { paddingTop: insets.top + 10 }]}>
@@ -41,9 +58,15 @@ export default function ScreenHeader() {
         style={styles.bellButton}
         activeOpacity={0.7}
         accessibilityLabel="Notificações"
-        onPress={() => showComingSoon('Notificações')}
+        accessibilityRole="button"
+        onPress={() => navigation.navigate('Notificacoes')}
       >
         <Bell size={22} color={colors.navy} />
+        {naoLidas > 0 ? (
+          <View style={styles.badge}>
+            <Text style={styles.badgeTexto}>{naoLidas}</Text>
+          </View>
+        ) : null}
       </TouchableOpacity>
     </View>
   );
@@ -75,5 +98,22 @@ const styles = StyleSheet.create({
     backgroundColor: colors.highlight,
     alignItems: 'center',
     justifyContent: 'center',
+  },
+  badge: {
+    position: 'absolute',
+    top: 6,
+    right: 6,
+    minWidth: 16,
+    height: 16,
+    borderRadius: 8,
+    backgroundColor: colors.danger,
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: 4,
+  },
+  badgeTexto: {
+    fontSize: 9,
+    fontWeight: '700',
+    color: colors.white,
   },
 });

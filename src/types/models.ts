@@ -127,6 +127,19 @@ export interface Doacao {
   recibo?: string;
 }
 
+export type IconeNotificacao = 'doacao' | 'marco' | 'transparencia' | 'apoio';
+
+/** Notificação in-app do doador (mock local por enquanto) */
+export interface Notificacao {
+  id: string;
+  titulo: string;
+  descricao: string;
+  /** Texto curto (ex.: "Há 2 horas") */
+  tempo: string;
+  icone: IconeNotificacao;
+  lida?: boolean;
+}
+
 /** Comentário público no perfil de uma instituição */
 export interface ComentarioInstituicao {
   id: string;

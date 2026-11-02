@@ -5,6 +5,7 @@ import {
   Deposito,
   Doacao,
   Instituicao,
+  Notificacao,
   Sessao,
   Usuario,
 } from '../types/models';
@@ -16,6 +17,7 @@ export const STORAGE_KEYS = {
   depositos: '@clareo:depositos',
   campanhas: '@clareo:campanhas',
   comentarios: '@clareo:comentarios',
+  notificacoes: '@clareo:notificacoes',
   sessao: '@clareo:sessao',
 } as const;
 
@@ -85,6 +87,13 @@ export async function getComentarios(): Promise<Record<string, ComentarioInstitu
 export const saveComentarios = (comentarios: Record<string, ComentarioInstituicao[]>) =>
   setJson(STORAGE_KEYS.comentarios, comentarios);
 
+export async function getNotificacoes(): Promise<Notificacao[] | null> {
+  return getJson<Notificacao[]>(STORAGE_KEYS.notificacoes);
+}
+
+export const saveNotificacoes = (notificacoes: Notificacao[]) =>
+  setJson(STORAGE_KEYS.notificacoes, notificacoes);
+
 export async function getCampanhas(): Promise<Campanha[]> {
   return (await getJson<Campanha[]>(STORAGE_KEYS.campanhas)) ?? [];
 }
@@ -108,6 +117,7 @@ export function clearAllData(): Promise<void> {
     STORAGE_KEYS.depositos,
     STORAGE_KEYS.campanhas,
     STORAGE_KEYS.comentarios,
+    STORAGE_KEYS.notificacoes,
     STORAGE_KEYS.sessao,
   ]);
 }
