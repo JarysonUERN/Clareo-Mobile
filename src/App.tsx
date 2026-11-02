@@ -1,26 +1,24 @@
-import React from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import React, { useEffect } from 'react';
+import { NavigationContainer } from '@react-navigation/native';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
+import RootNavigator from './navigation/RootNavigator';
+import AdminFloatingPanel from './components/AdminFloatingPanel';
+import { SessionProvider } from './services/session';
+import { seedCampanhasIfEmpty } from './mocks/campanhas.mock';
 
 export default function App() {
+  useEffect(() => {
+    void seedCampanhasIfEmpty();
+  }, []);
+
   return (
-    <View style={styles.container}>
-      <Text style={styles.title}>Olá, Clareo!</Text>
-      <Text>App Expo + TypeScript criado com npm.</Text>
-    </View>
+    <SafeAreaProvider>
+      <SessionProvider>
+        <NavigationContainer>
+          <RootNavigator />
+          <AdminFloatingPanel />
+        </NavigationContainer>
+      </SessionProvider>
+    </SafeAreaProvider>
   );
 }
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-    padding: 16,
-    backgroundColor: '#fff'
-  },
-  title: {
-    fontSize: 20,
-    fontWeight: '600',
-    marginBottom: 8
-  }
-});
