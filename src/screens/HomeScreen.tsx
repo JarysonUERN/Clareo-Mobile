@@ -12,7 +12,7 @@ import {
 import { useFocusEffect, useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Search } from 'lucide-react-native';
+import { Menu, Search } from 'lucide-react-native';
 import CardDestaque from '../components/CardDestaque';
 import CardVaquinha from '../components/CardVaquinha';
 import CardCampanhaLinha from '../components/CardCampanhaLinha';
@@ -24,6 +24,7 @@ import type { Campanha, Usuario } from '../types/models';
 import { getCampanhas, getUsuario } from '../services/storage';
 import { calcPercentual } from '../services/formatters';
 import { getLocalPerfil, isCampanhaLocal } from '../services/location';
+import { useDrawer } from '../services/drawer';
 import type { RootStackParamList } from '../navigation/types';
 
 type Navigation = NativeStackNavigationProp<RootStackParamList>;
@@ -46,6 +47,7 @@ const byPercentual = (a: Campanha, b: Campanha) =>
 export default function HomeScreen() {
   const navigation = useNavigation<Navigation>();
   const insets = useSafeAreaInsets();
+  const { abrir } = useDrawer();
   const [campanhas, setCampanhas] = useState<Campanha[]>([]);
   const [usuario, setUsuario] = useState<Usuario | null>(null);
   const [filtro, setFiltro] = useState('alta');
@@ -98,9 +100,20 @@ export default function HomeScreen() {
       <StatusBar barStyle="dark-content" />
 
       <View style={[styles.header, { paddingTop: insets.top + 10 }]}>
-        <View>
-          <Text style={styles.title}>Início</Text>
-          <Text style={styles.subtitle}>Campanhas e vaquinhas em destaque</Text>
+        <View style={styles.headerLeft}>
+          <TouchableOpacity
+            style={styles.menuButton}
+            activeOpacity={0.7}
+            onPress={abrir}
+            accessibilityLabel="Abrir menu"
+            accessibilityRole="button"
+          >
+            <Menu size={22} color={colors.navy} />
+          </TouchableOpacity>
+          <View>
+            <Text style={styles.title}>Início</Text>
+            <Text style={styles.subtitle}>Campanhas e vaquinhas em destaque</Text>
+          </View>
         </View>
         <TouchableOpacity
           style={styles.searchButton}
@@ -190,6 +203,18 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     paddingHorizontal: 16,
     paddingBottom: 10,
+  },
+  headerLeft: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+  },
+  menuButton: {
+    width: 36,
+    height: 36,
+    borderRadius: 18,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   title: {
     fontSize: 22,

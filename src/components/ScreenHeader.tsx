@@ -3,15 +3,17 @@ import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useFocusEffect, useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import { Bell } from 'lucide-react-native';
+import { Bell, Menu } from 'lucide-react-native';
 import Svg, { ClipPath, Defs, G, Path, Rect } from 'react-native-svg';
 import { colors } from '../theme';
 import { countNaoLidas } from '../services/notificacoes';
+import { useDrawer } from '../services/drawer';
 import type { RootStackParamList } from '../navigation/types';
 
 export default function ScreenHeader() {
   const insets = useSafeAreaInsets();
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
+  const { abrir } = useDrawer();
   const [naoLidas, setNaoLidas] = useState(0);
 
   useFocusEffect(
@@ -29,6 +31,15 @@ export default function ScreenHeader() {
   return (
     <View style={[styles.container, { paddingTop: insets.top + 10 }]}>
       <View style={styles.brand}>
+        <TouchableOpacity
+          style={styles.menuButton}
+          activeOpacity={0.7}
+          accessibilityLabel="Abrir menu"
+          accessibilityRole="button"
+          onPress={abrir}
+        >
+          <Menu size={20} color={colors.navy} />
+        </TouchableOpacity>
         <Svg width={30} height={28} viewBox="0 0 67 64" fill="none">
           <G clipPath="url(#clip0_28_140)">
             <Path d="M11.5263 38.6989C20.8089 34.9883 25.429 39.058 34.6548 39.7385C37.0103 39.9123 39.7822 38.8005 42.0416 39.1139C43.1779 39.2715 42.4562 42.0691 42.166 42.7035C39.9443 50.1755 24.99 44.8086 24.1189 47.1245C24.2397 47.3625 24.3843 47.5515 24.5947 47.7267C25.9485 48.8538 29.2692 49.9581 31.0575 50.4883C47.1125 55.2488 52.6394 39.632 60.878 38.8243C62.3968 38.6754 63.5406 39.085 64.7033 39.9919C65.2291 40.6343 65.3402 40.5371 65.2818 41.1496C63.8666 42.6956 53.8926 52.577 52.5207 53.4079C48.5767 57.5211 41.009 61.1168 34.896 61.4048C24.6513 61.8876 16.6924 55.4435 6.96047 59.3252C3.54595 60.6873 2.16826 63.2843 0.684307 64L0.632873 63.5069C-1.61087 54.8157 2.13265 42.2775 11.5263 38.6989Z" fill={colors.navy} />
@@ -85,6 +96,14 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
+  },
+  menuButton: {
+    width: 36,
+    height: 36,
+    borderRadius: 18,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginRight: 2,
   },
   brandText: {
     fontSize: 24,
