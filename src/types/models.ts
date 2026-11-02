@@ -33,6 +33,8 @@ export interface CampanhaCriador {
   /** Somente quando tipo = 'instituicao' */
   cnpj?: string;
   verificada?: boolean;
+  /** Slug da instituição na API pública (endpoints são keyeados por slug) */
+  slug?: string;
 }
 
 export type TipoUsuario = 'doador' | 'institucional';
