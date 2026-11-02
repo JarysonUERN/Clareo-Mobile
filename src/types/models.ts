@@ -127,6 +127,21 @@ export interface Doacao {
   recibo?: string;
 }
 
+/** Comentário público no perfil de uma instituição */
+export interface ComentarioInstituicao {
+  id: string;
+  autorNome: string;
+  autorHandle: string;
+  /** 1–5 */
+  nota: number;
+  /** Texto curto (ex.: "Há 2 dias") */
+  data: string;
+  conteudo: string;
+  doadorVerificado?: boolean;
+  curtidas: number;
+  curtido?: boolean;
+}
+
 /** Recarga de saldo da carteira local (sem gateway de pagamento por enquanto) */
 export interface Deposito {
   id: string;

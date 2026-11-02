@@ -1,5 +1,13 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { Campanha, Deposito, Doacao, Instituicao, Sessao, Usuario } from '../types/models';
+import {
+  Campanha,
+  ComentarioInstituicao,
+  Deposito,
+  Doacao,
+  Instituicao,
+  Sessao,
+  Usuario,
+} from '../types/models';
 
 export const STORAGE_KEYS = {
   usuario: '@clareo:usuario',
@@ -7,6 +15,7 @@ export const STORAGE_KEYS = {
   doacoes: '@clareo:doacoes',
   depositos: '@clareo:depositos',
   campanhas: '@clareo:campanhas',
+  comentarios: '@clareo:comentarios',
   sessao: '@clareo:sessao',
 } as const;
 
@@ -68,6 +77,14 @@ export async function getDepositos(): Promise<Deposito[]> {
 export const saveDepositos = (depositos: Deposito[]) =>
   setJson(STORAGE_KEYS.depositos, depositos);
 
+/** Comentários públicos por nome da instituição */
+export async function getComentarios(): Promise<Record<string, ComentarioInstituicao[]>> {
+  return (await getJson<Record<string, ComentarioInstituicao[]>>(STORAGE_KEYS.comentarios)) ?? {};
+}
+
+export const saveComentarios = (comentarios: Record<string, ComentarioInstituicao[]>) =>
+  setJson(STORAGE_KEYS.comentarios, comentarios);
+
 export async function getCampanhas(): Promise<Campanha[]> {
   return (await getJson<Campanha[]>(STORAGE_KEYS.campanhas)) ?? [];
 }
@@ -90,6 +107,7 @@ export function clearAllData(): Promise<void> {
     STORAGE_KEYS.doacoes,
     STORAGE_KEYS.depositos,
     STORAGE_KEYS.campanhas,
+    STORAGE_KEYS.comentarios,
     STORAGE_KEYS.sessao,
   ]);
 }

@@ -179,7 +179,23 @@ export default function CampanhaDetalheScreen({ route, navigation }: Props) {
           </View>
 
           {criador ? (
-            <View style={styles.instituicaoCard}>
+            <TouchableOpacity
+              style={styles.instituicaoCard}
+              activeOpacity={criadorEhInstituicao ? 0.8 : 1}
+              disabled={!criadorEhInstituicao}
+              onPress={
+                criadorEhInstituicao
+                  ? () =>
+                      navigation.navigate('PerfilPublicoInstituicao', {
+                        nome: criador.nome,
+                      })
+                  : undefined
+              }
+              accessibilityLabel={
+                criadorEhInstituicao ? `Ver perfil de ${criador.nome}` : criador.nome
+              }
+              accessibilityRole={criadorEhInstituicao ? 'button' : undefined}
+            >
               {criador.logoUri ? (
                 <Image source={{ uri: criador.logoUri }} style={styles.instituicaoAvatar} />
               ) : (
@@ -202,7 +218,7 @@ export default function CampanhaDetalheScreen({ route, navigation }: Props) {
                   {criadorSubtitulo} · {criador.apoiadores} apoiadores
                 </Text>
               </View>
-            </View>
+            </TouchableOpacity>
           ) : null}
 
           {descricao ? (
