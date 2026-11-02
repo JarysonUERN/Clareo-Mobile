@@ -7,6 +7,7 @@ import {
 } from '@react-navigation/bottom-tabs';
 import BottomNavBar, { type BottomNavTab } from '../components/BottomNavBar';
 import HomeScreen from '../screens/HomeScreen';
+import FeedScreen from '../screens/FeedScreen';
 import ExplorarScreen from '../screens/ExplorarScreen';
 import CampanhaDetalheScreen from '../screens/CampanhaDetalheScreen';
 import CampanhaFormScreen from '../screens/CampanhaFormScreen';
@@ -27,11 +28,15 @@ const Stack = createNativeStackNavigator<RootStackParamList>();
 const Tab = createBottomTabNavigator<MainTabParamList>();
 
 function CustomTabBar({ state, navigation }: BottomTabBarProps) {
-  const active: BottomNavTab = state.routes[state.index]?.name === 'Perfil' ? 'perfil' : 'home';
+  const routeName = state.routes[state.index]?.name;
+  const active: BottomNavTab =
+    routeName === 'Perfil' ? 'perfil' : routeName === 'Feed' ? 'feed' : 'home';
   return (
     <BottomNavBar
       active={active}
-      onNavigate={(tab) => navigation.navigate(tab === 'home' ? 'Home' : 'Perfil')}
+      onNavigate={(tab) =>
+        navigation.navigate(tab === 'home' ? 'Home' : tab === 'feed' ? 'Feed' : 'Perfil')
+      }
     />
   );
 }
@@ -52,6 +57,7 @@ function MainTabs() {
       tabBar={(props) => <CustomTabBar {...props} />}
     >
       <Tab.Screen name="Home" component={HomeScreen} />
+      <Tab.Screen name="Feed" component={FeedScreen} />
       <Tab.Screen name="Perfil" component={PerfilTabScreen} />
     </Tab.Navigator>
   );

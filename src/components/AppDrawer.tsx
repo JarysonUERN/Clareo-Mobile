@@ -17,6 +17,7 @@ import {
   Check,
   Compass,
   House,
+  Newspaper,
   ReceiptText,
   User,
   X,
@@ -164,6 +165,12 @@ export default function AppDrawer() {
       label: 'Explorar campanhas',
       Icon: Compass,
       onPress: (nav) => nav.navigate('Explorar'),
+    },
+    {
+      key: 'feed',
+      label: 'Feed da comunidade',
+      Icon: Newspaper,
+      onPress: (nav) => nav.navigate('MainTabs', { screen: 'Feed' }),
     },
     {
       key: 'historico',

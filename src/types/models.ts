@@ -127,6 +127,20 @@ export interface Doacao {
   recibo?: string;
 }
 
+/** Post da comunidade no feed social */
+export interface PostFeed {
+  id: string;
+  autorNome: string;
+  autorHandle: string;
+  categoria: string;
+  /** Texto curto (ex.: "há 15 min") */
+  tempo: string;
+  conteudo: string;
+  curtidas: number;
+  comentarios: number;
+  curtido?: boolean;
+}
+
 export type IconeNotificacao = 'doacao' | 'marco' | 'transparencia' | 'apoio';
 
 /** Notificação in-app do doador (mock local por enquanto) */

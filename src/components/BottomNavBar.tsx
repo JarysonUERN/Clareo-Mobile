@@ -1,7 +1,7 @@
 import React from 'react';
 import { Dimensions, StyleSheet, TouchableOpacity, View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
-import { House, User } from 'lucide-react-native';
+import { House, Newspaper, User } from 'lucide-react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
@@ -11,7 +11,7 @@ import type { RootStackParamList } from '../navigation/types';
 const { width: SCREEN_WIDTH } = Dimensions.get('window');
 const ARC_HEIGHT = 26;
 
-export type BottomNavTab = 'home' | 'perfil';
+export type BottomNavTab = 'home' | 'feed' | 'perfil';
 
 type BottomNavBarProps = {
   active: BottomNavTab;
@@ -40,6 +40,12 @@ export default function BottomNavBar({ active, onNavigate }: BottomNavBarProps) 
           onPress={() => onNavigate('home')}
           accessibilityLabel="Home"
           icon={<House size={24} color={colors.white} fill={active === 'home' ? colors.white : 'transparent'} />}
+        />
+        <NavItem
+          active={active === 'feed'}
+          onPress={() => onNavigate('feed')}
+          accessibilityLabel="Feed"
+          icon={<Newspaper size={24} color={colors.white} fill={active === 'feed' ? colors.white : 'transparent'} />}
         />
         <NavItem
           active={active === 'perfil'}
@@ -80,7 +86,9 @@ export function BottomNavBarStandalone({ active }: { active: BottomNavTab }) {
     <BottomNavBar
       active={active}
       onNavigate={(tab) =>
-        navigation.navigate('MainTabs', { screen: tab === 'home' ? 'Home' : 'Perfil' })
+        navigation.navigate('MainTabs', {
+          screen: tab === 'home' ? 'Home' : tab === 'feed' ? 'Feed' : 'Perfil',
+        })
       }
     />
   );

@@ -10,6 +10,7 @@ export type AuthStackParamList = {
 
 export type MainTabParamList = {
   Home: undefined;
+  Feed: undefined;
   Perfil: undefined;
 };
 
