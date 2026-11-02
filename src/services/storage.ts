@@ -1,10 +1,11 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { Campanha, Doacao, Instituicao, Sessao, Usuario } from '../types/models';
+import { Campanha, Deposito, Doacao, Instituicao, Sessao, Usuario } from '../types/models';
 
 export const STORAGE_KEYS = {
   usuario: '@clareo:usuario',
   instituicao: '@clareo:instituicao',
   doacoes: '@clareo:doacoes',
+  depositos: '@clareo:depositos',
   campanhas: '@clareo:campanhas',
   sessao: '@clareo:sessao',
 } as const;
@@ -60,6 +61,13 @@ export async function getDoacoes(): Promise<Doacao[]> {
 
 export const saveDoacoes = (doacoes: Doacao[]) => setJson(STORAGE_KEYS.doacoes, doacoes);
 
+export async function getDepositos(): Promise<Deposito[]> {
+  return (await getJson<Deposito[]>(STORAGE_KEYS.depositos)) ?? [];
+}
+
+export const saveDepositos = (depositos: Deposito[]) =>
+  setJson(STORAGE_KEYS.depositos, depositos);
+
 export async function getCampanhas(): Promise<Campanha[]> {
   return (await getJson<Campanha[]>(STORAGE_KEYS.campanhas)) ?? [];
 }
@@ -80,6 +88,7 @@ export function clearAllData(): Promise<void> {
     STORAGE_KEYS.usuario,
     STORAGE_KEYS.instituicao,
     STORAGE_KEYS.doacoes,
+    STORAGE_KEYS.depositos,
     STORAGE_KEYS.campanhas,
     STORAGE_KEYS.sessao,
   ]);

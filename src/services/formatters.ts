@@ -43,6 +43,16 @@ export function parseDateBR(value?: string | null): Date | null {
   return Number.isNaN(date.getTime()) ? null : date;
 }
 
+/** HH:mm a partir de ISO 8601 */
+export function formatTimeBR(value?: Date | string | null): string {
+  if (!value) return '';
+  const date = value instanceof Date ? value : new Date(value);
+  if (Number.isNaN(date.getTime())) return '';
+  const hh = String(date.getHours()).padStart(2, '0');
+  const mm = String(date.getMinutes()).padStart(2, '0');
+  return `${hh}:${mm}`;
+}
+
 export function calcPercentual(arrecadado: number, meta: number): number {
   if (!meta || meta <= 0) return 0;
   return Math.max(0, Math.min(100, Math.round((arrecadado / meta) * 100)));

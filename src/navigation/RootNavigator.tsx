@@ -11,7 +11,7 @@ import ExplorarScreen from '../screens/ExplorarScreen';
 import CampanhaDetalheScreen from '../screens/CampanhaDetalheScreen';
 import CampanhaFormScreen from '../screens/CampanhaFormScreen';
 import ListaCampanhasScreen from '../screens/ListaCampanhasScreen';
-import MinhasDoacoesScreen from '../screens/MinhasDoacoesScreen';
+import HistoricoTransacoesScreen from '../screens/HistoricoTransacoesScreen';
 import VisualizarPerfilUsuarioScreen from '../screens/VisualizarPerfilUsuarioScreen';
 import VisualizarPerfilInstitucionalScreen from '../screens/VisualizarPerfilInstitucionalScreen';
 import EditarPerfilUsuarioScreen from '../screens/EditarPerfilUsuarioScreen';
@@ -73,7 +73,7 @@ export default function RootNavigator() {
       <Stack.Screen name="CampanhaDetalhe" component={CampanhaDetalheScreen} />
       <Stack.Screen name="CampanhaForm" component={CampanhaFormScreen} />
       <Stack.Screen name="ListaCampanhas" component={ListaCampanhasScreen} />
-      <Stack.Screen name="MinhasDoacoes" component={MinhasDoacoesScreen} />
+      <Stack.Screen name="HistoricoTransacoes" component={HistoricoTransacoesScreen} />
       <Stack.Screen name="EditarPerfilUsuario" component={EditarPerfilUsuarioScreen} />
       <Stack.Screen name="EditarInstituicao" component={EditarInstituicaoScreen} />
       <Stack.Screen name="PerfilInstitucional" component={VisualizarPerfilInstitucionalScreen} />

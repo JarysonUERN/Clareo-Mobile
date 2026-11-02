@@ -1,8 +1,10 @@
-import type { Campanha, Doacao, Instituicao, Sessao, Usuario } from '../types/models';
+import type { Campanha, Deposito, Doacao, Instituicao, Sessao, Usuario } from '../types/models';
 import {
   getCampanhas,
+  getDepositos,
   getDoacoes,
   saveCampanhas,
+  saveDepositos,
   saveDoacoes,
   saveInstituicao,
   saveUsuario,
@@ -27,6 +29,7 @@ export const MOCK_USUARIO_CPF: Usuario = {
 };
 
 const MOCK_DOACAO_PREFIX = 'mock-doacao-cpf';
+const MOCK_DEPOSITO_PREFIX = 'mock-deposito-cpf';
 const MOCK_VAQUINHA_PREFIX = 'mock-vaq-cpf';
 
 export const MOCK_DOACOES_CPF: Doacao[] = [
@@ -36,6 +39,8 @@ export const MOCK_DOACOES_CPF: Doacao[] = [
     valor: 150,
     data: '2026-10-05T14:30:00.000Z',
     status: 'concluida',
+    metodoPagamento: 'Saldo da Carteira',
+    recibo: 'CLR-889412',
   },
   {
     id: `${MOCK_DOACAO_PREFIX}-2`,
@@ -43,6 +48,8 @@ export const MOCK_DOACOES_CPF: Doacao[] = [
     valor: 80,
     data: '2026-10-18T09:15:00.000Z',
     status: 'concluida',
+    metodoPagamento: 'PIX',
+    recibo: 'CLR-875209',
   },
   {
     id: `${MOCK_DOACAO_PREFIX}-3`,
@@ -50,6 +57,26 @@ export const MOCK_DOACOES_CPF: Doacao[] = [
     valor: 50,
     data: '2026-10-29T19:45:00.000Z',
     status: 'pendente',
+    metodoPagamento: 'Saldo da Carteira',
+    recibo: 'CLR-840193',
+  },
+];
+
+/** Recargas de carteira do usuário CPF mock (alimentam o saldo do histórico) */
+export const MOCK_DEPOSITOS_CPF: Deposito[] = [
+  {
+    id: `${MOCK_DEPOSITO_PREFIX}-1`,
+    valor: 300,
+    data: '2026-10-15T11:40:00.000Z',
+    metodoPagamento: 'Cartão de Crédito',
+    recibo: 'DEP-854110',
+  },
+  {
+    id: `${MOCK_DEPOSITO_PREFIX}-2`,
+    valor: 200,
+    data: '2026-10-27T08:20:00.000Z',
+    metodoPagamento: 'PIX',
+    recibo: 'DEP-902314',
   },
 ];
 
@@ -179,12 +206,20 @@ function buildSessao(tipoUsuario: Sessao['tipoUsuario'], email: string): Sessao 
   return { tipoUsuario, email, criadoEm: new Date().toISOString() };
 }
 
+/** Grava doações + depósitos mock, substituindo os anteriores (idempotente). */
+async function seedMovimentacoesCpf(): Promise<void> {
+  const doacoes = await getDoacoes();
+  const semDoacoesAntigas = doacoes.filter((d) => !d.id.startsWith(MOCK_DOACAO_PREFIX));
+  await saveDoacoes([...semDoacoesAntigas, ...MOCK_DOACOES_CPF]);
+
+  const depositos = await getDepositos();
+  const semDepositosAntigos = depositos.filter((d) => !d.id.startsWith(MOCK_DEPOSITO_PREFIX));
+  await saveDepositos([...semDepositosAntigos, ...MOCK_DEPOSITOS_CPF]);
+}
+
 export async function aplicarMockPerfilCpf(): Promise<Sessao> {
   await saveUsuario(MOCK_USUARIO_CPF);
-
-  const doacoes = await getDoacoes();
-  const semMocksAntigos = doacoes.filter((d) => !d.id.startsWith(MOCK_DOACAO_PREFIX));
-  await saveDoacoes([...semMocksAntigos, ...MOCK_DOACOES_CPF]);
+  await seedMovimentacoesCpf();
 
   const campanhas = await getCampanhas();
   await saveCampanhas(campanhas.filter((c) => !c.id.startsWith(MOCK_VAQUINHA_PREFIX)));
@@ -194,10 +229,7 @@ export async function aplicarMockPerfilCpf(): Promise<Sessao> {
 
 export async function aplicarMockBeneficiarioCpf(): Promise<Sessao> {
   await saveUsuario(MOCK_USUARIO_CPF);
-
-  const doacoes = await getDoacoes();
-  const semMocksAntigos = doacoes.filter((d) => !d.id.startsWith(MOCK_DOACAO_PREFIX));
-  await saveDoacoes([...semMocksAntigos, ...MOCK_DOACOES_CPF]);
+  await seedMovimentacoesCpf();
 
   const campanhas = await getCampanhas();
   const semVaquinhasAntigas = campanhas.filter((c) => !c.id.startsWith(MOCK_VAQUINHA_PREFIX));

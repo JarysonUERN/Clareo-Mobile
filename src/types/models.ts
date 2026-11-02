@@ -112,6 +112,8 @@ export interface Instituicao {
   criadoEm: string;
 }
 
+export type MetodoPagamento = 'PIX' | 'Cartão de Crédito' | 'Boleto' | 'Saldo da Carteira';
+
 export interface Doacao {
   id: string;
   campanhaId: string;
@@ -120,6 +122,21 @@ export interface Doacao {
   /** ISO 8601 */
   data: string;
   status: StatusDoacao;
+  metodoPagamento?: MetodoPagamento;
+  /** Código do comprovante (ex.: CLR-889412) */
+  recibo?: string;
+}
+
+/** Recarga de saldo da carteira local (sem gateway de pagamento por enquanto) */
+export interface Deposito {
+  id: string;
+  /** Valor em reais */
+  valor: number;
+  /** ISO 8601 */
+  data: string;
+  metodoPagamento: Exclude<MetodoPagamento, 'Saldo da Carteira'>;
+  /** Código do comprovante (ex.: DEP-902314) */
+  recibo: string;
 }
 
 export interface Campanha {

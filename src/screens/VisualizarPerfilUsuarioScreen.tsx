@@ -201,7 +201,7 @@ export default function VisualizarPerfilUsuarioScreen() {
       <SectionHeader
         title="Minhas doações"
         linkLabel="Ver todas ›"
-        onLinkPress={() => navigation.navigate('MinhasDoacoes')}
+        onLinkPress={() => navigation.navigate('HistoricoTransacoes')}
       />
       {doacoesRecentes.length === 0 ? (
         <View style={styles.emptyCard}>

@@ -24,7 +24,7 @@ export type RootStackParamList = {
     instituicaoId?: string;
     usuarioId?: string;
   };
-  MinhasDoacoes: undefined;
+  HistoricoTransacoes: undefined;
   EditarPerfilUsuario: undefined;
   EditarInstituicao: undefined;
   PerfilInstitucional: undefined;
