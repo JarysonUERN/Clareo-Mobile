@@ -11,14 +11,35 @@ import { getCampanhas, saveCampanhas } from './storage';
  */
 
 export const API_ID_PREFIX = 'api-';
+const MOCK_ID_PREFIX = 'mock-';
+const SYNC_TTL_MS = 15_000;
 
-export async function sincronizarCampanhasDaApi(): Promise<boolean> {
+let ultimaSincronizacao = 0;
+let sincronizacaoEmAndamento: Promise<boolean> | null = null;
+
+export function sincronizarCampanhasDaApi(): Promise<boolean> {
+  if (sincronizacaoEmAndamento) return sincronizacaoEmAndamento;
+  if (Date.now() - ultimaSincronizacao < SYNC_TTL_MS) return Promise.resolve(true);
+
+  sincronizacaoEmAndamento = executarSincronizacao().finally(() => {
+    sincronizacaoEmAndamento = null;
+  });
+
+  return sincronizacaoEmAndamento;
+}
+
+async function executarSincronizacao(): Promise<boolean> {
   try {
     const catalogo = await fetchCampaignCatalog();
     const remotas = mapCatalogoDaApi(catalogo);
+    if (remotas.length === 0) return false;
 
     const atuais = await getCampanhas();
-    const locais = atuais.filter((c) => !c.id.startsWith(API_ID_PREFIX));
+    // A API vira a fonte principal: remove mocks e espelhos antigos, mas
+    // preserva campanhas criadas localmente pelo usuário no app.
+    const locais = atuais.filter(
+      (c) => !c.id.startsWith(API_ID_PREFIX) && !c.id.startsWith(MOCK_ID_PREFIX),
+    );
 
     // preserva contagens locais mais novas (catálogo pode estar defasado)
     // e a linha do tempo já sincronizada pelo detalhe
@@ -34,6 +55,7 @@ export async function sincronizarCampanhasDaApi(): Promise<boolean> {
     });
 
     await saveCampanhas([...locais, ...mescladas]);
+    ultimaSincronizacao = Date.now();
     return true;
   } catch {
     return false;

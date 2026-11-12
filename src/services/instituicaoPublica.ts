@@ -1,6 +1,12 @@
-import type { Campanha, ComentarioInstituicao } from '../types/models';
+import type { AtualizacaoCampanha, Campanha, ComentarioInstituicao } from '../types/models';
 import { PERFIS_PUBLICOS_MOCK, type MetricasPublicasInstituicao } from '../mocks/instituicoesPublicas.mock';
 import { generateId, getCampanhas, getComentarios, saveComentarios } from './storage';
+import { fetchInstitutionBySlug, fetchInstitutionFeed } from './publicApi';
+import {
+  mapAtualizacoesDePosts,
+  mapCampanhaDaApi,
+  nomeInstituicao,
+} from './publicMappers';
 
 /**
  * Perfil PÚBLICO de uma instituição (visão do doador) — distinto da conta
@@ -23,6 +29,7 @@ export interface PerfilPublicoInstituicao {
   metricas: MetricasPublicasInstituicao;
   comentarios: ComentarioInstituicao[];
   campanhas: Campanha[];
+  atualizacoes?: AtualizacaoCampanha[];
 }
 
 const METRICAS_VAZIAS: MetricasPublicasInstituicao = {
@@ -34,7 +41,72 @@ const METRICAS_VAZIAS: MetricasPublicasInstituicao = {
 
 export async function getPerfilPublicoInstituicao(
   nome: string,
+  slug?: string,
 ): Promise<PerfilPublicoInstituicao | null> {
+  if (slug) {
+    try {
+      const [profile, feed, campanhas, comentariosSalvos] = await Promise.all([
+        fetchInstitutionBySlug(slug),
+        fetchInstitutionFeed(slug),
+        getCampanhas(),
+        getComentarios(),
+      ]);
+
+      const institution = profile.institution;
+      const nomeApi = nomeInstituicao(institution);
+      const catalogoPorId = new Map(
+        campanhas
+          .filter((c) => c.criador?.slug === slug)
+          .map((c) => [c.id, c] as const),
+      );
+      const campanhasMapeadas = profile.campaigns.map((campanha) => {
+        const doCatalogo = catalogoPorId.get(`api-${campanha.id}`);
+        return (
+          doCatalogo ??
+          mapCampanhaDaApi(campanha, institution, {
+            donation_income_brl: '0.00',
+            declared_income_brl: '0.00',
+            expense_brl: '0.00',
+            total_income_brl: '0.00',
+            balance_brl: '0.00',
+          })
+        );
+      });
+      const campanhasAtivas = campanhasMapeadas.filter((c) => c.status !== 'encerrada');
+      const atualizacoes = mapAtualizacoesDePosts(feed.posts);
+      const mock =
+        PERFIS_PUBLICOS_MOCK[nomeApi] ?? PERFIS_PUBLICOS_MOCK[nome];
+
+      return {
+        nome: nomeApi,
+        verificada: institution.verified,
+        cnpj: institution.cnpj ?? undefined,
+        cidade: institution.address?.city ?? null,
+        uf: null,
+        logoUri: null,
+        slug,
+        metricas:
+          mock?.metricas ?? {
+            credibilidade: institution.verified ? 5 : 0,
+            taxaTransparencia: atualizacoes.length > 0 ? 100 : 0,
+            impacto: `${campanhasAtivas.length} campanhas ativas`,
+            auditorias: 0,
+            missao: institution.description ?? undefined,
+            telefone: institution.mobile_phone ?? undefined,
+          },
+        comentarios:
+          comentariosSalvos[nomeApi] ??
+          comentariosSalvos[nome] ??
+          mock?.comentarios ??
+          [],
+        campanhas: campanhasAtivas,
+        atualizacoes,
+      };
+    } catch {
+      // backend indisponível: cai para o perfil local por nome
+    }
+  }
+
   const [campanhas, comentariosSalvos] = await Promise.all([getCampanhas(), getComentarios()]);
 
   const campanhasDaInstituicao = campanhas.filter(

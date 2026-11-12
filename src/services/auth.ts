@@ -81,6 +81,22 @@ export async function registerInstituicao(data: CadastroInstituicaoData): Promis
   return { ok: true, sessao: buildSessao('institucional', email) };
 }
 
+export async function loginDemonstracao(): Promise<AuthResult> {
+  const email = 'demo@clareo.com.br';
+  const existente = await getUsuario();
+  if (!existente) {
+    await saveUsuario(
+      buildUsuario({
+        nomeCompleto: 'Doador Demonstração',
+        email,
+        cidade: 'Ribeirão Preto',
+        uf: 'SP',
+      }),
+    );
+  }
+  return { ok: true, sessao: buildSessao('doador', existente?.email ?? email) };
+}
+
 export async function login(
   tipo: TipoUsuario,
   email: string,

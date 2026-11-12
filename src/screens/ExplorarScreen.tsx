@@ -22,6 +22,7 @@ import { BottomNavBarStandalone } from '../components/BottomNavBar';
 import { colors, exploreColors } from '../theme';
 import type { Campanha, Usuario } from '../types/models';
 import { getCampanhas, getUsuario } from '../services/storage';
+import { sincronizarCampanhasDaApi } from '../services/campanhasApi';
 import { getLocalPerfil, isCampanhaLocal, norm } from '../services/location';
 import { MOCK_BUSCAS_RELACIONADAS, MOCK_PLACEHOLDER_BUSCA } from '../mocks/campanhas.mock';
 import type { RootStackParamList } from '../navigation/types';
@@ -43,6 +44,12 @@ export default function ExplorarScreen() {
         if (!active) return;
         setCampanhas(c);
         setUsuario(u);
+      });
+      void sincronizarCampanhasDaApi().then((sincronizou) => {
+        if (!active || !sincronizou) return;
+        getCampanhas().then((atualizadas) => {
+          if (active) setCampanhas(atualizadas);
+        });
       });
       return () => {
         active = false;

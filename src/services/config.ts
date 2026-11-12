@@ -1,6 +1,7 @@
 import { Platform } from 'react-native';
 
 const localHost = Platform.OS === 'android' ? '10.0.2.2' : '127.0.0.1';
+const envUrl = process.env.EXPO_PUBLIC_API_URL;
 
-export const API_BASE_URL = `http://${localHost}:3000/api/v1`;
+export const API_BASE_URL = envUrl || `http://${localHost}:3000/api/v1`;
 export const API_TIMEOUT_MS = 10000;

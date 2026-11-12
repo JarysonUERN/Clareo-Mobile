@@ -17,7 +17,7 @@ import AuthButton from '../../components/auth/AuthButton';
 import ProfileTypeSelector from '../../components/auth/ProfileTypeSelector';
 import { authColors, authTypography } from '../../theme';
 import type { TipoUsuario } from '../../types/models';
-import { login } from '../../services/auth';
+import { login, loginDemonstracao } from '../../services/auth';
 import { isValidEmail } from '../../services/validators';
 import { useSession } from '../../services/session';
 import type { AuthStackParamList } from '../../navigation/types';
@@ -56,6 +56,16 @@ export default function LoginScreen() {
       setLoading(false);
     }
   }, [tipo, email, senha, signIn]);
+
+  const handleDemonstracao = useCallback(async () => {
+    setLoading(true);
+    try {
+      const result = await loginDemonstracao();
+      if (result.ok) await signIn(result.sessao);
+    } finally {
+      setLoading(false);
+    }
+  }, [signIn]);
 
   return (
     <KeyboardAvoidingView
@@ -110,6 +120,15 @@ export default function LoginScreen() {
           />
         </View>
 
+        <TouchableOpacity
+          style={styles.demoButton}
+          activeOpacity={0.75}
+          onPress={handleDemonstracao}
+          disabled={loading}
+        >
+          <Text style={styles.demoButtonText}>Entrar em modo demonstração</Text>
+        </TouchableOpacity>
+
         <Text style={styles.footer}>
           Novo usuário?{' '}
           <Text
@@ -160,6 +179,18 @@ const styles = StyleSheet.create({
   },
   loginButton: {
     marginTop: 22,
+  },
+  demoButton: {
+    alignSelf: 'center',
+    marginTop: 14,
+    paddingVertical: 8,
+    paddingHorizontal: 16,
+  },
+  demoButtonText: {
+    ...authTypography.small,
+    color: authColors.titleBlue,
+    fontWeight: '600',
+    textDecorationLine: 'underline',
   },
   footer: {
     ...authTypography.small,

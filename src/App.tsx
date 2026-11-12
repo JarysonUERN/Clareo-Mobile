@@ -11,9 +11,11 @@ import { sincronizarCampanhasDaApi } from './services/campanhasApi';
 
 export default function App() {
   useEffect(() => {
-    void seedCampanhasIfEmpty();
-    // best-effort: se a API estiver fora, o app segue com os mocks locais
-    void sincronizarCampanhasDaApi();
+    // API primeiro; mocks apenas como fallback quando o backend está fora
+    void (async () => {
+      const sincronizou = await sincronizarCampanhasDaApi();
+      if (!sincronizou) await seedCampanhasIfEmpty();
+    })();
   }, []);
 
   return (

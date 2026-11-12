@@ -46,7 +46,7 @@ type Props = NativeStackScreenProps<RootStackParamList, 'PerfilPublicoInstituica
 const SELOS_FIXOS = ['CNPJ Ativo', 'NF-e Verificadas', 'Conselho Fiscal'];
 
 export default function PerfilPublicoInstituicaoScreen({ route, navigation }: Props) {
-  const { nome } = route.params;
+  const { nome, slug } = route.params;
   const [perfil, setPerfil] = useState<PerfilPublicoInstituicao | null | undefined>(undefined);
   const [usuario, setUsuario] = useState<Usuario | null>(null);
   const [comentario, setComentario] = useState('');
@@ -54,10 +54,13 @@ export default function PerfilPublicoInstituicaoScreen({ route, navigation }: Pr
   const [publicando, setPublicando] = useState(false);
 
   const load = useCallback(async () => {
-    const [p, u] = await Promise.all([getPerfilPublicoInstituicao(nome), getUsuario()]);
+    const [p, u] = await Promise.all([
+      getPerfilPublicoInstituicao(nome, slug),
+      getUsuario(),
+    ]);
     setPerfil(p);
     setUsuario(u);
-  }, [nome]);
+  }, [nome, slug]);
 
   useFocusEffect(
     useCallback(() => {
@@ -205,6 +208,25 @@ export default function PerfilPublicoInstituicaoScreen({ route, navigation }: Pr
           ))}
         </View>
       )}
+
+      {perfil.atualizacoes && perfil.atualizacoes.length > 0 ? (
+        <>
+          <Text style={styles.sectionTitle}>Atualizações recentes</Text>
+          {perfil.atualizacoes.map((atualizacao) => (
+            <View key={atualizacao.id} style={styles.atualizacaoCard}>
+              <View style={styles.atualizacaoMeta}>
+                <Badge
+                  label={atualizacao.tipo}
+                  variant={atualizacao.tipo === 'Prestação de Contas' ? 'status' : 'doador'}
+                />
+                <Text style={styles.atualizacaoData}>{atualizacao.data}</Text>
+              </View>
+              <Text style={styles.atualizacaoTitulo}>{atualizacao.titulo}</Text>
+              <Text style={styles.atualizacaoDescricao}>{atualizacao.descricao}</Text>
+            </View>
+          ))}
+        </>
+      ) : null}
 
       <Text style={styles.sectionTitle}>Comentários</Text>
       <View style={styles.composerCard}>
@@ -397,6 +419,34 @@ const styles = StyleSheet.create({
     backgroundColor: colors.card,
     borderRadius: radius.cardSmall,
     ...cardShadow,
+  },
+  atualizacaoCard: {
+    backgroundColor: colors.card,
+    borderRadius: radius.cardSmall,
+    padding: 14,
+    gap: 8,
+    ...cardShadow,
+  },
+  atualizacaoMeta: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 8,
+  },
+  atualizacaoData: {
+    fontSize: 11,
+    color: colors.textSecondary,
+  },
+  atualizacaoTitulo: {
+    fontSize: 14,
+    fontWeight: '700',
+    color: colors.navy,
+    lineHeight: 20,
+  },
+  atualizacaoDescricao: {
+    fontSize: 13,
+    lineHeight: 19,
+    color: colors.textSecondary,
   },
   composerCard: {
     backgroundColor: colors.card,

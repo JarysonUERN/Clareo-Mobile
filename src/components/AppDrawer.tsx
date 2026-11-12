@@ -58,7 +58,9 @@ export default function AppDrawer() {
   const [instituicao, setInstituicao] = useState<Instituicao | null>(null);
   const [naoLidas, setNaoLidas] = useState(0);
   const [totalTransacoes, setTotalTransacoes] = useState(0);
-  const [destaques, setDestaques] = useState<{ nome: string; verificada: boolean; logoUri?: string | null }[]>([]);
+  const [destaques, setDestaques] = useState<
+    { nome: string; slug?: string; verificada: boolean; logoUri?: string | null }[]
+  >([]);
 
   const slideAnim = useRef(new Animated.Value(-DRAWER_WIDTH)).current;
   const backdropAnim = useRef(new Animated.Value(0)).current;
@@ -116,13 +118,19 @@ export default function AppDrawer() {
 
       // instituições em destaque: criadores únicos das campanhas (máx. 4)
       const vistos = new Set<string>();
-      const lista: { nome: string; verificada: boolean; logoUri?: string | null }[] = [];
+      const lista: {
+        nome: string;
+        slug?: string;
+        verificada: boolean;
+        logoUri?: string | null;
+      }[] = [];
       for (const campanha of campanhas as Campanha[]) {
         const criador = campanha.criador;
         if (criador?.tipo !== 'instituicao' || vistos.has(criador.nome)) continue;
         vistos.add(criador.nome);
         lista.push({
           nome: criador.nome,
+          slug: criador.slug,
           verificada: criador.verificada ?? false,
           logoUri: criador.logoUri,
         });
@@ -258,7 +266,12 @@ export default function AppDrawer() {
                     style={styles.menuItem}
                     activeOpacity={0.75}
                     onPress={() =>
-                      ir((nav) => nav.navigate('PerfilPublicoInstituicao', { nome: inst.nome }))
+                      ir((nav) =>
+                        nav.navigate('PerfilPublicoInstituicao', {
+                          nome: inst.nome,
+                          slug: inst.slug,
+                        }),
+                      )
                     }
                     accessibilityLabel={`Ver ${inst.nome}`}
                     accessibilityRole="button"

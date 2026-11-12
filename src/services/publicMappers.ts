@@ -29,7 +29,7 @@ function toNumber(value: string | null | undefined): number {
   return Number.isFinite(parsed) ? parsed : 0;
 }
 
-function nomeInstituicao(institution: ApiInstitution): string {
+export function nomeInstituicao(institution: ApiInstitution): string {
   return institution.trade_name || institution.legal_name;
 }
 
@@ -137,6 +137,14 @@ function mapRelatorio(report: ApiAccountabilityReport): AtualizacaoCampanha {
     valorGasto: toNumber(report.total_expense_brl),
     recibo: `PC-${String(report.id).padStart(4, '0')}`,
   };
+}
+
+/** Atualizações públicas da instituição, mais recentes primeiro. */
+export function mapAtualizacoesDePosts(posts: ApiPost[]): AtualizacaoCampanha[] {
+  return posts
+    .map((post) => ({ ts: timestampDe(post.published_at), item: mapPost(post) }))
+    .sort((a, b) => b.ts - a.ts)
+    .map((entry) => entry.item);
 }
 
 /** Une posts e prestações de conta da campanha, mais recentes primeiro. */

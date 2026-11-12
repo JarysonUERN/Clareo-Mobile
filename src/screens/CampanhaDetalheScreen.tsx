@@ -188,6 +188,7 @@ export default function CampanhaDetalheScreen({ route, navigation }: Props) {
                   ? () =>
                       navigation.navigate('PerfilPublicoInstituicao', {
                         nome: criador.nome,
+                        slug: criador.slug,
                       })
                   : undefined
               }

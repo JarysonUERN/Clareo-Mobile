@@ -22,6 +22,7 @@ import EmptyState from '../components/EmptyState';
 import { colors, exploreColors } from '../theme';
 import type { Campanha, Usuario } from '../types/models';
 import { getCampanhas, getUsuario } from '../services/storage';
+import { sincronizarCampanhasDaApi } from '../services/campanhasApi';
 import { calcPercentual } from '../services/formatters';
 import { getLocalPerfil, isCampanhaLocal } from '../services/location';
 import { useDrawer } from '../services/drawer';
@@ -59,6 +60,12 @@ export default function HomeScreen() {
         if (!active) return;
         setCampanhas(c);
         setUsuario(u);
+      });
+      void sincronizarCampanhasDaApi().then((sincronizou) => {
+        if (!active || !sincronizou) return;
+        getCampanhas().then((atualizadas) => {
+          if (active) setCampanhas(atualizadas);
+        });
       });
       return () => {
         active = false;
